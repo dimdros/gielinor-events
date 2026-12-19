@@ -1,6 +1,6 @@
 # Gielinor Events
 
-The RuneLite plugin for [Gielinor Events](https://gielinor-events.netlify.app), a free platform where Old School RuneScape clans run bingos, Sink a Ship games and hide and seek nights. The plugin is for the bingos and Sink a Ship games, and also works for bingos on the Misklikkers clan site.
+The RuneLite plugin for [Gielinor Events](https://YOUR-SITE.netlify.app), a free platform where Old School RuneScape clans run bingos, Sink a Ship games and hide and seek nights. The plugin is for the bingos and Sink a Ship games, and also works for bingos on the Misklikkers clan site.
 
 During a clan event, a drop or a kill that is on **your team's board** is sent with a screenshot, and the tile is ticked off by itself. Everything else stays on your computer.
 
@@ -33,10 +33,11 @@ The plugin only talks to the server of the site your code belongs to, and only f
 | You kill a boss your team counts kills of | Event code, RSN, the account number, the boss, the time and an id |
 | Every 20 seconds during an event (chat messages on) | Event code, RSN and the time of the last message, to get new chat lines |
 
-Drops and kills that are not on your team's list are never sent. Outside an event nothing is sent. The plugin never sends anything about other players. The queue file is `.runelite/gielinor-events/outbox.json`.
+Drops and kills that are not on your team's list are never sent. Outside an event nothing is sent. The plugin never sends anything about other players. The queue file is `.runelite/plugin-data/gielinor-events/outbox.json` (the plugin's own folder, through RuneLite's Filepath API); the plugin reads or writes no other files.
 
 ## For developers
 
 - Java 11, no extra libraries: it uses RuneLite's `OkHttpClient` and `Gson`.
+- Files: only the queue, in `getPluginDirectory()` (`internalName = "gielinor-events"`), with RuneLite's `Filepath` API.
 - The two servers and their public keys are in `Server.java`.
 - Test: open the project in IntelliJ IDEA and run the Gradle task `run` (or `GielinorEventsPluginTest`).

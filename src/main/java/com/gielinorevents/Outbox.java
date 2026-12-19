@@ -4,18 +4,16 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
+import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import net.runelite.client.util.Filepath;
 
 /**
- * Drops and kills that could not be sent (no internet, the server busy). They are kept in a file in the RuneLite
- * folder, so a restart loses nothing, and tried again: after 15 seconds, then less and less often (at most every
+ * Drops and kills that could not be sent (no internet, the server busy). They are kept in the plugin's own folder
+ * (.runelite/plugin-data/gielinor-events, through RuneLite's Filepath API), so a restart loses nothing, and tried again: after 15 seconds, then less and less often (at most every
  * 5 minutes). Every message has its own id, so the server counts it once even if an answer got lost on the way.
  * After 6 hours a message is given up (the server would not believe its time anymore).
  */
@@ -34,13 +32,16 @@ class Outbox
 		long next;
 	}
 
-	private final File file;
+	/** The plugin's folder, or null: then the queue only lives in memory until RuneLite closes. */
+	private final Filepath dir;
+	private final Filepath file;
 	private final Gson gson;
 	private final List<Item> items = new ArrayList<>();
 
-	Outbox(File file, Gson gson)
+	Outbox(Filepath dir, Gson gson)
 	{
-		this.file = file;
+		this.dir = dir;
+		this.file = dir == null ? null : dir.joinSegment("outbox.json");
 		this.gson = gson;
 		load();
 	}
@@ -127,13 +128,13 @@ class Outbox
 
 	private void load()
 	{
-		try
+		if (file == null || !file.isFile())
 		{
-			if (!file.exists())
-			{
-				return;
-			}
-			JsonArray arr = gson.fromJson(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8), JsonArray.class);
+			return;
+		}
+		try (Reader r = file.openReader())
+		{
+			JsonArray arr = gson.fromJson(r, JsonArray.class);
 			if (arr == null)
 			{
 				return;
@@ -156,18 +157,20 @@ class Outbox
 
 	private void save()
 	{
+		if (file == null)
+		{
+			return;
+		}
 		try
 		{
-			File dir = file.getParentFile();
-			if (dir != null && !dir.exists() && !dir.mkdirs())
+			if (!dir.exists())
 			{
-				return;
+				dir.createDirectories();
 			}
-			File tmp = new File(file.getPath() + ".tmp");
-			Files.write(tmp.toPath(), gson.toJson(items).getBytes(StandardCharsets.UTF_8));
-			Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			// a half-written file (RuneLite closed at that very moment) is read as empty: see load()
+			file.write(gson.toJson(items));
 		}
-		catch (IOException | UnsupportedOperationException e)
+		catch (IOException | UnsupportedOperationException | IllegalArgumentException e)
 		{
 			// not written: the messages stay in memory until RuneLite closes
 		}

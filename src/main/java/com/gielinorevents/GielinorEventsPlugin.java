@@ -13,7 +13,7 @@ import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -51,7 +51,6 @@ import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.Notifier;
-import net.runelite.client.RuneLite;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.chat.ChatColorType;
 import net.runelite.client.chat.ChatMessageBuilder;
@@ -69,6 +68,7 @@ import net.runelite.client.plugins.loottracker.LootReceived;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.DrawManager;
 import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.util.Filepath;
 import net.runelite.client.util.Text;
 import net.runelite.http.api.loottracker.LootRecordType;
 
@@ -81,6 +81,7 @@ import net.runelite.http.api.loottracker.LootRecordType;
  */
 @PluginDescriptor(
 	name = "Gielinor Events",
+	internalName = "gielinor-events",
 	description = "Sends drops for your clan event's board to Gielinor Events, with a screenshot",
 	tags = {"bingo", "clan", "event", "drops", "tracker"}
 )
@@ -191,7 +192,17 @@ public class GielinorEventsPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
-		outbox = new Outbox(new File(new File(RuneLite.RUNELITE_DIR, "gielinor-events"), "outbox.json"), gson);
+		// the queue goes in the plugin's own folder (.runelite/plugin-data/gielinor-events); without one it stays in memory
+		Filepath dir = null;
+		try
+		{
+			dir = getPluginDirectory();
+		}
+		catch (IOException | IllegalArgumentException e)
+		{
+			// no folder: the queue works in memory
+		}
+		outbox = new Outbox(dir, gson);
 		panel = new GielinorEventsPanel(this, itemManager);
 		navButton = NavigationButton.builder()
 			.tooltip("Gielinor Events")
