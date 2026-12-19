@@ -1,6 +1,6 @@
 # Gielinor Events
 
-The RuneLite plugin for [Gielinor Events](https://YOUR-SITE.netlify.app), a free platform where Old School RuneScape clans run bingos, Sink a Ship games and hide and seek nights. The plugin is for the bingos and Sink a Ship games, and also works for bingos on the Misklikkers clan site.
+The RuneLite plugin for [Gielinor Events](https://gielinor-events.netlify.app), a free platform where Old School RuneScape clans run bingos, Sink a Ship games and hide and seek nights. The plugin is for the bingos and Sink a Ship games, and also works for bingos on the Misklikkers clan site.
 
 During a clan event, a drop or a kill that is on **your team's board** is sent with a screenshot, and the tile is ticked off by itself. Everything else stays on your computer.
 
